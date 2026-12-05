@@ -24,6 +24,7 @@ import {
   type SupportRequesterType,
 } from "@/lib/api/ops"
 import { ApiError } from "@/lib/api/types"
+import { apiBaseUrl } from "@/lib/api/client"
 
 const PAGE_SIZE = 25
 
@@ -133,6 +134,10 @@ export default function SupportHub({ initialTicketId }: { initialTicketId?: stri
   }, [initialTicketId])
 
   const selectedId = selected?.id
+  // Only link server-owned image attachments; never navigate to a user-supplied URL.
+  const reportedImageUrl = selected?.reason === 'ai_design' && selected.attachment_url &&
+    /^\/api\/v1\/upload\/room-image\/[0-9a-f-]{36}$/i.test(selected.attachment_url)
+    ? apiBaseUrl.replace(/\/api\/v1$/, '') + selected.attachment_url : null
   useEffect(() => {
     if (!selectedId || sending || statusBusy) return
     let active = true
@@ -407,6 +412,15 @@ export default function SupportHub({ initialTicketId }: { initialTicketId?: stri
 
           {/* Message history */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50">
+            {reportedImageUrl && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+                <p className="font-semibold text-slate-900">Reported AI image</p>
+                {selected.sub_reason && <p className="mt-1 capitalize text-slate-600">Reason: {selected.sub_reason}</p>}
+                <a href={reportedImageUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-semibold text-indigo-700 underline">
+                  Open image for review
+                </a>
+              </div>
+            )}
             {detailLoading ? (
               <div className="flex items-center justify-center gap-2 py-10 text-slate-400">
                 <Loader2 className="h-5 w-5 animate-spin" />

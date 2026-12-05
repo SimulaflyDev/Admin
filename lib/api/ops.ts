@@ -46,6 +46,8 @@ export interface SupportTicketDetail extends SupportTicketListItem {
   reason: string | null
   lead_id: string | null
   session_id: string | null
+  attachment_url?: string | null
+  sub_reason?: string | null
 }
 
 export interface SupportListParams {

@@ -49,6 +49,8 @@ function toLocalInput(iso: string | null): string {
   )}:${pad(d.getMinutes())}`
 }
 
+const fixedServiceEvents = new Set(["lead_unlocked", "simulafly_purchase", "buyer_intel_unlock", "order_confirmation"])
+
 function formatRate(rule: PricingRuleItem): string {
   if (rule.rate_type === "percentage") return `${toNumber(rule.rate)}%`
   return formatINR(rule.rate)
@@ -137,6 +139,7 @@ export default function PricingControlsPage() {
 
   // Client validation: rate >= 0; effective_until >= effective_from.
   function validate(): string | null {
+    if (fixedServiceEvents.has(form.event_type.trim())) return "This service uses the approved base price plus 18% GST shown above."
     const rateNum = Number(form.rate)
     if (!Number.isFinite(rateNum) || rateNum < 0) {
       return "Rate must be zero or greater."
@@ -238,6 +241,15 @@ export default function PricingControlsPage() {
         </div>
       </div>
 
+      <section className="rounded-xl border border-indigo-200 bg-indigo-50 p-5 text-sm text-slate-800">
+        <h2 className="font-bold mb-3">Service pricing · GST 18% added to base fee</h2>
+        <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr><th>Service</th><th>Base</th><th>GST</th><th>Wallet deduction</th></tr></thead><tbody>
+          <tr><td>Buyer Intelligence · 10–80%</td><td>₹15.00</td><td>₹2.70</td><td>₹17.70</td></tr>
+          <tr><td>Buyer Intelligence · 81–99%</td><td>₹30.00</td><td>₹5.40</td><td>₹35.40</td></tr>
+          <tr><td>Accepted Order Facilitation</td><td>₹50.00</td><td>₹9.00</td><td>₹59.00</td></tr>
+        </tbody></table></div>
+        <p className="mt-3 text-xs">Applies to new purchases. Legacy lead_unlocked and simulafly_purchase rules below are retained for history and no longer set these service prices.</p>
+      </section>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <h3 className="font-bold text-slate-900">Pricing Rules</h3>
@@ -284,6 +296,7 @@ export default function PricingControlsPage() {
                     <td className="px-6 py-4">
                       <div className="font-semibold text-slate-900">
                         {rule.event_type}
+                        {fixedServiceEvents.has(rule.event_type) && <span className="block text-xs text-slate-500">Legacy rule · superseded by service pricing</span>}
                       </div>
                       {rule.notes ? (
                         <div className="text-xs text-slate-400 mt-0.5">
@@ -321,6 +334,7 @@ export default function PricingControlsPage() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
+                        disabled={fixedServiceEvents.has(rule.event_type)}
                         onClick={() => openEdit(rule)}
                         className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
                       >
