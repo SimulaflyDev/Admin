@@ -115,6 +115,8 @@ export interface WalletListItem {
   merchant_id: string
   merchant_name: string | null
   balance: Money
+  reward_balance: Money
+  recharge_balance: Money
   currency: string
   status: string
   low_balance_threshold: Money

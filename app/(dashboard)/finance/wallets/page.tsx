@@ -250,6 +250,7 @@ export default function WalletDirectory() {
                         >
                           {formatINR(w.balance)}
                         </span>
+                        <div className="mt-1 text-xs text-slate-500">Reward Wallet: {formatINR(w.reward_balance)}<br />Recharge Wallet: {formatINR(w.recharge_balance)}</div>
                         {low ? (
                           <div className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mt-0.5">
                             Low balance
@@ -315,7 +316,7 @@ export default function WalletDirectory() {
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in duration-200 p-4">
           <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">Adjust Wallet</h3>
+              <h3 className="font-bold text-slate-900">Adjust Recharge Wallet</h3>
               <button
                 onClick={closeAdjust}
                 className="text-slate-400 hover:text-slate-600 transition-colors"
@@ -331,7 +332,7 @@ export default function WalletDirectory() {
                 <div className="text-xs text-slate-500 mt-0.5">
                   Current balance:{" "}
                   <span className="font-bold text-slate-700">
-                    {formatINR(adjustTarget.balance)}
+                    {formatINR(adjustTarget.recharge_balance)}
                   </span>
                 </div>
               </div>
